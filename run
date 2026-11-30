@@ -1,0 +1,16 @@
+#!/usr/bin/bash
+
+day="$1"
+if [[ -z "$day" ]]; then
+    lastday=$(find . -type f -regex '\./day[0-9]+\.ml' | grep -o '[0-9]*' | sort -n | tail -1)
+    day="$lastday"
+fi
+
+if ! [[ "$day" =~ ^[0-9]+$ ]] ; then
+   echo "Invalid day" >&2;
+   exit 1;
+fi
+day=$(printf "%02d" "$((10#$day))")
+
+echo -e "cookie\naoc.ml\nutils.ml\nMakefile\nday$day.ml\ninput/day$day" \
+    | entr -c bash -c "make --silent _build/day$day && OCAMLRUNPARAM=b ./_build/day$day"

@@ -1,0 +1,6 @@
+#!/usr/bin/bash
+
+lastday=$(find . -type f -regex '\./day[0-9]+\.ml' | grep -o '[0-9]*' | sort -n | tail -1)
+newday=$(printf "%02d" $(( 10#${lastday:-0} + 1 )))
+
+cp -r "template.ml" "day${newday}.ml"

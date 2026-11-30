@@ -1,0 +1,65 @@
+module StringSet = Set.Make (String)
+module CharSet = Set.Make (Char)
+module IntSet = Set.Make (Int)
+module FloatSet = Set.Make (Float)
+module StringMap = Map.Make (String)
+module CharMap = Map.Make (Char)
+module IntMap = Map.Make (Int)
+module FloatMap = Map.Make (Float)
+
+let split_lines s =
+  let s = if String.ends_with ~suffix:"\n" s then String.sub s 0 (String.length s - 1) else s in
+  String.split_on_char '\n' s
+
+let split_blocks s =
+  let s = if String.ends_with ~suffix:"\n" s then String.sub s 0 (String.length s - 1) else s in
+  Str.split_delim (Str.regexp_string "\n\n") s
+
+let rec dump_obj (o : Obj.t) : string =
+  if Obj.is_int o then string_of_int (Obj.magic o : int)
+  else
+    let tag = Obj.tag o in
+    if tag = Obj.string_tag then Printf.sprintf "%S" (Obj.magic o : string)
+    else if tag = Obj.double_tag then string_of_float (Obj.magic o : float)
+    else if tag = Obj.closure_tag || tag = Obj.infix_tag then "<fun>"
+    else if tag < Obj.no_scan_tag then
+      let fields = List.init (Obj.size o) (fun i -> dump_obj (Obj.field o i)) in
+      Printf.sprintf "Tag%d(%s)" tag (String.concat ", " fields)
+    else Printf.sprintf "<abstract:%d>" tag
+
+let debug (x : 'a) : unit = print_endline (dump_obj (Obj.repr x))
+let fold_left1 f = function [] -> None | h :: t -> Some (List.fold_left f h t)
+
+module Bitset = struct
+  type t = Bytes.t
+
+  let create n =
+    let num_bytes = (n + 7) / 8 in
+    Bytes.make num_bytes '\000'
+
+  let set t i =
+    let byte_idx = i lsr 3 in
+    let bit_mask = 1 lsl (i land 7) in
+    let cur = Char.code (Bytes.get t byte_idx) in
+    Bytes.set t byte_idx (Char.chr (cur lor bit_mask))
+
+  let clear t i =
+    let byte_idx = i lsr 3 in
+    let bit_mask = lnot (1 lsl (i land 7)) in
+    let cur = Char.code (Bytes.get t byte_idx) in
+    Bytes.set t byte_idx (Char.chr (cur land bit_mask))
+
+  let mem t i =
+    let byte_idx = i lsr 3 in
+    let bit_mask = 1 lsl (i land 7) in
+    Char.code (Bytes.get t byte_idx) land bit_mask <> 0
+end
+
+let split_at n lst =
+  let rec aux i acc = function
+    | [] -> (List.rev acc, [])
+    | h :: t as l -> if i <= 0 then (List.rev acc, l) else aux (i - 1) (h :: acc) t
+  in
+  aux n [] lst
+
+let range a b = if a > b then Seq.empty else Seq.ints a |> Seq.take (b - a)

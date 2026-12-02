@@ -98,13 +98,18 @@ let submit day part answer =
   process_response response |> print_endline
 
 let get_input day =
-  try
-    let input =
-      In_channel.with_open_text (Printf.sprintf "input/day%02d" day) In_channel.input_all
-    in
+  let input =
+    try
+      let input =
+        In_channel.with_open_text (Printf.sprintf "input/day%02d" day) In_channel.input_all
+      in
 
-    match input with "" -> download_input day | i -> i
-  with Sys_error e -> download_input day
+      match input with "" -> download_input day | i -> i
+    with Sys_error e -> download_input day
+  in
+
+  if String.ends_with ~suffix:"\n" input then String.sub input 0 (String.length input - 1)
+  else input
 
 let get_day =
   let binary_name = Filename.basename Sys.executable_name in

@@ -7,13 +7,8 @@ module CharMap = Map.Make (Char)
 module IntMap = Map.Make (Int)
 module FloatMap = Map.Make (Float)
 
-let split_lines s =
-  let s = if String.ends_with ~suffix:"\n" s then String.sub s 0 (String.length s - 1) else s in
-  String.split_on_char '\n' s
-
-let split_blocks s =
-  let s = if String.ends_with ~suffix:"\n" s then String.sub s 0 (String.length s - 1) else s in
-  Str.split_delim (Str.regexp_string "\n\n") s
+let split_lines s = String.split_on_char '\n' s
+let split_blocks s = Str.split_delim (Str.regexp_string "\n\n") s
 
 let rec dump_obj (o : Obj.t) : string =
   if Obj.is_int o then string_of_int (Obj.magic o : int)

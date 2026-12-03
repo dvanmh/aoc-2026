@@ -58,3 +58,10 @@ let split_at n lst =
   aux n [] lst
 
 let range a b = if a > b then Seq.empty else Seq.ints a |> Seq.take (b - a)
+
+let pairs (lo1, hi1) (lo2, hi2) =
+  range lo1 hi1 |> Seq.concat_map (fun i -> range lo2 hi2 |> Seq.map (fun j -> (i, j)))
+
+let mapi_matrix_seq f matrix =
+  Array.to_seqi matrix
+  |> Seq.concat_map (fun (r, row) -> Array.to_seqi row |> Seq.map (fun (c, cell) -> f c r cell))

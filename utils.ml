@@ -65,3 +65,34 @@ let pairs (lo1, hi1) (lo2, hi2) =
 let mapi_matrix_seq f matrix =
   Array.to_seqi matrix
   |> Seq.concat_map (fun (r, row) -> Array.to_seqi row |> Seq.map (fun (c, cell) -> f c r cell))
+
+let chunks_of n seq =
+  let rec take n seq acc =
+    if n = 0 then (List.rev acc, seq)
+    else
+      match seq () with
+      | Seq.Nil -> (List.rev acc, Seq.empty)
+      | Seq.Cons (x, tl) -> take (n - 1) tl (x :: acc)
+  in
+  Seq.unfold
+    (fun seq -> match take n seq [] with [], _ -> None | chunk, rest -> Some (chunk, rest))
+    seq
+
+let zip_longest ~default1 ~default2 l1 l2 =
+  let rec aux acc = function
+    | [], [] -> List.rev acc
+    | x :: xs, [] -> aux ((x, default2) :: acc) (xs, [])
+    | [], y :: ys -> aux ((default1, y) :: acc) ([], ys)
+    | x :: xs, y :: ys -> aux ((x, y) :: acc) (xs, ys)
+  in
+  aux [] (l1, l2)
+
+let rec fold_opt_seq f acc seq =
+  match seq () with
+  | Seq.Nil -> Some acc
+  | Seq.Cons (x, rest) -> (
+      match f acc x with None -> None | Some acc' -> fold_opt_seq f acc' rest)
+
+let rec fold_opt_list f acc = function
+  | [] -> Some acc
+  | x :: rest -> ( match f acc x with None -> None | Some acc' -> fold_opt_list f acc' rest)

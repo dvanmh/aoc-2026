@@ -12,5 +12,7 @@ if ! [[ "$day" =~ ^[0-9]+$ ]] ; then
 fi
 day=$(printf "%02d" "$((10#$day))")
 
+eval $(opam env)
+
 echo -e "cookie\naoc.ml\nutils.ml\nMakefile\nday$day.ml\ninput/day$day" \
     | entr -c bash -c "make --silent _build/day$day && OCAMLRUNPARAM=b ./_build/day$day"

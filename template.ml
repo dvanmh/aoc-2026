@@ -2,6 +2,7 @@ open Fun
 open Scanf
 open Str
 open Utils
+module C = Complex
 
 (* Meta *)
 let part = 1

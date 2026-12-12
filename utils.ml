@@ -50,6 +50,26 @@ module Bitset = struct
     Char.code (Bytes.get t byte_idx) land bit_mask <> 0
 end
 
+module Vec2 = struct
+  type t = { x : int; y : int }
+
+  let compare = Stdlib.compare
+  let equal a b = compare a b = 0
+  let zero = { x = 0; y = 0 }
+  let add a b = { x = a.x + b.x; y = a.y + b.y }
+  let sub a b = { x = a.x - b.x; y = a.y - b.y }
+  let scale s v = { x = s * v.x; y = s * v.y }
+  let neg v = { x = -v.x; y = -v.y }
+end
+
+module Vec2Set = Set.Make (Vec2)
+module Vec2Map = Map.Make (Vec2)
+
+let all_dirs = Vec2.[ { x = 1; y = 0 }; { x = -1; y = 0 }; { x = 0; y = 1 }; { x = 0; y = -1 } ]
+
+let in_bound grid (pos : Vec2.t) =
+  pos.y >= 0 && pos.x >= 0 && pos.y < Array.length grid && pos.x < Array.length grid.(pos.y)
+
 let split_at n lst =
   let rec aux i acc = function
     | [] -> (List.rev acc, [])
